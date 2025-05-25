@@ -238,7 +238,7 @@ int main(){
     for(int i = 1;i <= MAX_NUMBER;++i)
         arr.push_back(i);
     default_random_engine gen; // make changing seed to generator, using time
-    for(int i = 2;i < 3;++i){
+    for(int i = 0;i < 3;++i){
         shuffle(arr.begin(), arr.end(), gen);
         Sort_analys sa(arr, function_names[i], to_string(MAX_NUMBER).size() + CELL_BETWEEN);
         sort_functions[i](arr, sa);
