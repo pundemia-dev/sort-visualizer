@@ -11,7 +11,7 @@ using namespace std;
 
 #define MAX_NUMBER 9 //max number of array 
 #define CELL_BETWEEN 1 //count of cells between numbers
-#define DELAY_BETWEEN_FRAMES 250'000 //in microseconds (10^7 mcsec = 1 sec)
+#define DELAY_BETWEEN_FRAMES 150'000 //in microseconds (10^7 mcsec = 1 sec)
 #define DELAY_BETWEEN_SORTS 3 //in seconds
 
 class Sort_analys{ //only for not duplicated elements, create id to improve this
@@ -113,6 +113,34 @@ class Sort_analys{ //only for not duplicated elements, create id to improve this
             buffer.push({temp1, vector <selection_unit> {}});
             Print();
         }
+        void compare(int a, int b){
+            system("clear");
+            printf("%s\n\n", function_name.c_str());
+            for(const auto &unit: last_arr){
+                if(unit == a)
+                    printf("\033[31m%-*d\033[0m", cell_count, unit);
+                else if(unit == b)
+                    printf("\033[33m%-*d\033[0m", cell_count, unit);
+                else
+                    printf("%-*d", cell_count, unit);
+            }
+            printf("\n");
+            usleep(DELAY_BETWEEN_FRAMES * 4);
+        }
+        void destination(int a, int b){
+            system("clear");
+            printf("%s\n\n", function_name.c_str());
+            for(const auto &unit: last_arr){
+                if(unit == a)
+                    printf("\033[31m%-*d\033[0m", cell_count, unit);
+                else if(unit == b)
+                    printf("\033[32m%-*d\033[0m", cell_count, unit);
+                else
+                    printf("%-*d", cell_count, unit);
+            }
+            printf("\n");
+            usleep(DELAY_BETWEEN_FRAMES * 7);
+        }
         void render(const vector <int> &arr){
             //insert 123456 swap 123456
             //       134562      163452
@@ -141,9 +169,11 @@ class Sort_analys{ //only for not duplicated elements, create id to improve this
 
 void bubble_sort(vector <int>& arr, Sort_analys& sa){
     for(int i = 0; i < arr.size() - 1; ++i)
-        for(int j = i + 1; j < arr.size();++j)  
-            if(arr[i] > arr[j])
-                swap(arr[i], arr[j]), sa.render(arr);
+        for(int j = 0; j < arr.size() - i - 1;++j){
+            sa.compare(arr[j], arr[j + 1]);    
+            if(arr[j] > arr[j + 1])
+                swap(arr[j], arr[j + 1]), sa.destination(arr[j + 1], arr[j]), sa.render(arr);
+        }
 }
 
 void insertion_sort(vector <int>& arr, Sort_analys& sa) {
@@ -151,36 +181,42 @@ void insertion_sort(vector <int>& arr, Sort_analys& sa) {
     int x = arr[i];
     size_t j = i;
     while (j > 0 && arr[j - 1] > x) {
-      arr[j] = arr[j - 1];
-      --j;
+        arr[j] = arr[j - 1];
+        sa.compare(x, arr[j - 1]);
+        --j;
     }
+    sa.destination(x, arr[j]);
     arr[j] = x;
     sa.render(arr);
   }
 }
 
 int partition(vector<int>& values, int l, int r, Sort_analys& sa) {
-  int x = values[r];
-  int less = l;
+    int x = values[r];
+    int less = l;
 
-  for (int i = l; i < r; ++i) {
-    if (values[i] <= x) {
-      swap(values[i], values[less]);
-      sa.render(values);
-      ++less;
+    for (int i = l; i < r; ++i) {
+        sa.compare(9999, x);
+        if (values[i] <= x) {
+            sa.destination(values[i], values[less]);
+            swap(values[i], values[less]);
+            sa.render(values);
+            ++less;
+        }
     }
-  }
-  swap(values[less], values[r]);
-  sa.render(values);
-  return less;
+    sa.compare(values[less], values[r]);
+    sa.destination(values[less], values[r]);
+    swap(values[less], values[r]);
+    sa.render(values);
+    return less;
 }
 
 void quick_sort_impl(vector<int>& values, int l, int r, Sort_analys& sa) {
-  if (l < r) {
-    int q = partition(values, l, r, sa);
-    quick_sort_impl(values, l, q - 1, sa);
-    quick_sort_impl(values, q + 1, r, sa);
-  }
+    if (l < r) {
+        int q = partition(values, l, r, sa);
+        quick_sort_impl(values, l, q - 1, sa);
+        quick_sort_impl(values, q + 1, r, sa);
+    }
 }
 
 void quick_sort(vector <int> &arr, Sort_analys& sa){
@@ -202,7 +238,7 @@ int main(){
     for(int i = 1;i <= MAX_NUMBER;++i)
         arr.push_back(i);
     default_random_engine gen; // make changing seed to generator, using time
-    for(int i = 0;i < 3;++i){
+    for(int i = 2;i < 3;++i){
         shuffle(arr.begin(), arr.end(), gen);
         Sort_analys sa(arr, function_names[i], to_string(MAX_NUMBER).size() + CELL_BETWEEN);
         sort_functions[i](arr, sa);
