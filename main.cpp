@@ -14,11 +14,11 @@ using namespace std;
 #define DELAY_BETWEEN_FRAMES 150'000 //in microseconds (10^7 mcsec = 1 sec)
 #define DELAY_BETWEEN_SORTS 3 //in seconds
 
-class Sort_analys{ //only for not duplicated elements, create id to improve this
+class Sort_analys{ // TODO:only for not duplicated elements, create id to improve this
     private:
         string function_name;
         int cell_count;
-        vector <int> last_arr;//remove this
+        vector <int> last_arr;// TODO:remove this
         struct selection_unit{
             int x;
             int y;
@@ -27,8 +27,9 @@ class Sort_analys{ //only for not duplicated elements, create id to improve this
             vector <vector <optional <int>>> matrix; 
             vector <selection_unit> selection;
         };
-        queue <buffer_unit> buffer;
+        queue <buffer_unit> buffer; // rendered frames
         void Print(){
+            /* Printing rendered frames */
             NewFrame();
             while(buffer.size() > 1){
                 system("clear");
@@ -58,13 +59,16 @@ class Sort_analys{ //only for not duplicated elements, create id to improve this
             }
         }
         void Move(int last_x, int last_y, int new_x, int new_y){
+            /* Create frame: moving on character from begin pos to end pos */
             swap(buffer.back().matrix[last_y][last_x], buffer.back().matrix[new_y][new_x]);
             buffer.back().selection.push_back({new_x, new_y});
         }
         void NewFrame(){
+            /* Create frame: creating new frame - duplicate last frame */
             buffer.push({buffer.back().matrix, vector <selection_unit> {}});
         }
         void Insert(int a, int b){
+            /* Create frame: all frames for insert animation */
             Move(a, 1, a, 1);
             NewFrame();
 
@@ -82,6 +86,7 @@ class Sort_analys{ //only for not duplicated elements, create id to improve this
             Print();
         }
         void Swap(int a, int b){
+            /* Create frame; all frames for swap animation */
             Move(a, 1, a, 1);
             Move(b, 1, b, 1);
             NewFrame();
@@ -114,6 +119,7 @@ class Sort_analys{ //only for not duplicated elements, create id to improve this
             Print();
         }
         void compare(int a, int b){
+            /* Compare: create single frame and display it */
             system("clear");
             printf("%s\n\n", function_name.c_str());
             for(const auto &unit: last_arr){
@@ -128,6 +134,7 @@ class Sort_analys{ //only for not duplicated elements, create id to improve this
             usleep(DELAY_BETWEEN_FRAMES * 4);
         }
         void destination(int a, int b){
+            /* Destination: create single frame and display it */
             system("clear");
             printf("%s\n\n", function_name.c_str());
             for(const auto &unit: last_arr){
@@ -142,6 +149,10 @@ class Sort_analys{ //only for not duplicated elements, create id to improve this
             usleep(DELAY_BETWEEN_FRAMES * 7);
         }
         void render(const vector <int> &arr){
+            /* Analysis of what has changed with array - insert or swap
+             * in case of insert - the start and end positions of the character
+             * in case of swap - first unit of swap and second 
+             * calling follow function */
             //insert 123456 swap 123456
             //       134562      163452
             optional <int> a;
@@ -168,6 +179,7 @@ class Sort_analys{ //only for not duplicated elements, create id to improve this
 };
 
 void bubble_sort(vector <int>& arr, Sort_analys& sa){
+    /* Bubble sort */
     for(int i = 0; i < arr.size() - 1; ++i)
         for(int j = 0; j < arr.size() - i - 1;++j){
             sa.compare(arr[j], arr[j + 1]);    
@@ -177,7 +189,8 @@ void bubble_sort(vector <int>& arr, Sort_analys& sa){
 }
 
 void insertion_sort(vector <int>& arr, Sort_analys& sa) {
-  for (size_t i = 1; i < arr.size(); ++i) {
+    /* Insertion sort */
+    for (size_t i = 1; i < arr.size(); ++i) {
     int x = arr[i];
     size_t j = i;
     while (j > 0 && arr[j - 1] > x) {
@@ -220,12 +233,14 @@ void quick_sort_impl(vector<int>& values, int l, int r, Sort_analys& sa) {
 }
 
 void quick_sort(vector <int> &arr, Sort_analys& sa){
+    /* Quick sort: main call */
     quick_sort_impl(arr, 0, arr.size() - 1, sa);
 }
 
 typedef void (*func) (vector <int>&, Sort_analys&);
 
 int main(){
+    /* Creating list of sorts functions for easy iterationk */
     func sort_functions[3];
     sort_functions[0] = bubble_sort;
     sort_functions[1] = insertion_sort;
@@ -235,13 +250,15 @@ int main(){
     function_names[1] = "Insertion sort";
     function_names[2] = "Quick sort";
     vector <int> arr;
+    /* Creating array */
     for(int i = 1;i <= MAX_NUMBER;++i)
         arr.push_back(i);
-    default_random_engine gen; // make changing seed to generator, using time
+    default_random_engine gen; // TODO: make changing seed to generator, using time
     for(int i = 0;i < 3;++i){
-        shuffle(arr.begin(), arr.end(), gen);
+        shuffle(arr.begin(), arr.end(), gen); // shuffle array
+        /* Creating object of class, that display sort */
         Sort_analys sa(arr, function_names[i], to_string(MAX_NUMBER).size() + CELL_BETWEEN);
-        sort_functions[i](arr, sa);
+        sort_functions[i](arr, sa); // calling function
         sleep(DELAY_BETWEEN_SORTS);
     }
 }
