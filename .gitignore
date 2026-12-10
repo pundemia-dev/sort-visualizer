@@ -1,0 +1,12 @@
+# Compiled binary
+main
+
+# Duplicate copy of the source
+main.txt
+
+# Screenshots and lab report
+code.png
+ЛР1.docx
+
+# Raw screen recordings (processed into assets/*.gif)
+assets/raw-videos/
